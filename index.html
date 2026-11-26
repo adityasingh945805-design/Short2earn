@@ -9,7 +9,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     
     <!-- GigaPub SDK (Primary) -->
-    <script src="https://ad.gigapub.tech/script?id=9251"></script>
+    <script id="gigapub-sdk" src="https://ad.gigapub.tech/script?id=9251"></script>
     <!-- Monetag SDK (Fallback & In-App) -->
     <script src='//libtl.com/sdk.js' data-zone='12158143' data-sdk='show_12158143'></script>
     
@@ -261,18 +261,18 @@
         </nav>
     </div>
 
-    <!-- AD VIEWING UI (2 STEPS SMOOTH FLOW) -->
+    <!-- AD VIEWING UI (SINGLE SMOOTH STEP) -->
     <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col items-center justify-between p-4 py-6 z-50">
         <div class="glass-panel w-full max-w-sm p-8 text-center shadow-2xl relative overflow-hidden my-auto">
-            <div id="ad-progress-badge" class="bg-indigo-500/20 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block border border-indigo-500/30">Step 1 of 2</div>
+            <div id="ad-progress-badge" class="bg-indigo-500/20 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block border border-indigo-500/30">1 Ad to Unlock</div>
             <div id="ad-timer-container" class="w-24 h-24 mx-auto rounded-full bg-slate-900 border-4 border-indigo-500/40 flex items-center justify-center mb-6 relative shadow-inner">
                 <div class="absolute inset-0 rounded-full border-4 border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
                 <span id="ad-timer-text" class="text-3xl font-bold text-indigo-400"><i class="fa-solid fa-play"></i></span>
             </div>
             <h2 class="text-2xl font-bold mb-2 text-white" id="ad-step-title">Ready to Unlock</h2>
-            <p class="text-xs text-slate-400 mb-6" id="ad-step-desc">Complete 2 quick steps to open your destination link.</p>
+            <p class="text-xs text-slate-400 mb-6" id="ad-step-desc">Tap below to view ad and open your destination link.</p>
             <button id="btn-watch-ad" class="w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30 transition-transform active:scale-95">
-                <i class="fa-solid fa-bolt mr-2"></i><span>Continue (1/2)</span>
+                <i class="fa-solid fa-bolt mr-2"></i><span>Watch Ad & Get Link</span>
             </button>
         </div>
     </div>
@@ -284,7 +284,7 @@
                 <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-400" id="redirect-spinner"></i>
             </div>
             <h2 class="text-2xl font-bold mb-2 text-white" id="redirect-title">Redirecting...</h2>
-            <p class="text-xs text-slate-400 mb-6" id="redirect-status">All steps completed! Taking you to your destination link...</p>
+            <p class="text-xs text-slate-400 mb-6" id="redirect-status">Ad completed! Taking you to your destination link...</p>
             <a id="btn-get-link" href="#" target="_blank" class="hidden w-full success-gradient text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-emerald-500/30 flex items-center justify-center">
                 <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> Open Link Manually
             </a>
@@ -302,21 +302,147 @@
 
         let dbClient = window.supabase.createClient(SUPABASE_URL.replace(/\/rest\/v1\/?$/, "").replace(/\/$/, ""), SUPABASE_ANON_KEY);
         let currentUserData = null;
-        let adminSettings = { cpm: 2, ad_timer: 5, ads_per_link: 2, refer_percent: 10, min_withdraw: 5.0, maintenance_mode: false, payment_methods: "UPI" };
+        let adminSettings = { cpm: 2, ad_timer: 5, ads_per_link: 1, refer_percent: 10, min_withdraw: 5.0, maintenance_mode: false, payment_methods: "UPI" };
         
         const tg = window.Telegram.WebApp;
         tg.expand();
         tg.setHeaderColor('#0f172a');
 
-        // Fixed 2 Ads Flow (1: GigaPub -> Monetag Interstitial fallback, 2: Monetag Popup -> Interstitial fallback)
-        let currentAdStep = 1; 
-        const totalAdsRequired = 2;
         window.invalidClickReason = null; 
 
         function safeAlert(msg) { try { tg.showAlert(msg); } catch(e) { alert(msg); } }
         function copyText(text) {
             const el = document.createElement('textarea'); el.value = text; document.body.appendChild(el); el.select();
             try { document.execCommand('copy'); safeAlert("Copied to clipboard!"); } catch (e) {} document.body.removeChild(el);
+        }
+
+        // Ensure GigaPub SDK script is present and ready
+        function ensureGigaPubLoaded(timeoutMs = 3000) {
+            return new Promise((resolve) => {
+                if (typeof window.showGiga === 'function') {
+                    return resolve(true);
+                }
+
+                let existing = document.getElementById('gigapub-sdk');
+                if (!existing) {
+                    existing = document.createElement('script');
+                    existing.id = 'gigapub-sdk';
+                    existing.src = 'https://ad.gigapub.tech/script?id=9251';
+                    document.head.appendChild(existing);
+                }
+
+                const startTime = Date.now();
+                const interval = setInterval(() => {
+                    if (typeof window.showGiga === 'function') {
+                        clearInterval(interval);
+                        resolve(true);
+                    } else if (Date.now() - startTime >= timeoutMs) {
+                        clearInterval(interval);
+                        resolve(typeof window.showGiga === 'function');
+                    }
+                }, 150);
+            });
+        }
+
+        // Monetag Rewarded Interstitial
+        function playMonetagInterstitial() {
+            return new Promise((resolve) => {
+                if (typeof show_12158143 === 'function') {
+                    show_12158143()
+                        .then(() => resolve())
+                        .catch(() => resolve());
+                } else {
+                    resolve();
+                }
+            });
+        }
+
+        // Monetag Rewarded Popup helper (with interstitial fallback)
+        function playMonetagPopup() {
+            return new Promise((resolve) => {
+                if (typeof show_12158143 === 'function') {
+                    show_12158143('pop')
+                        .then(() => resolve())
+                        .catch(() => {
+                            playMonetagInterstitial().then(() => resolve());
+                        });
+                } else {
+                    resolve();
+                }
+            });
+        }
+
+        // Monetag In-App Interstitial
+        function initMonetagInApp() {
+            if (typeof show_12158143 === 'function') {
+                show_12158143({
+                    type: 'inApp',
+                    inAppSettings: {
+                        frequency: 2,
+                        capping: 0.1,
+                        interval: 30,
+                        timeout: 5,
+                        everyPage: false
+                    }
+                });
+            }
+        }
+
+        // Primary: GigaPub (resilient wait) -> Fallback: Monetag Interstitial
+        async function playPrimaryGigaPubThenMonetag() {
+            await ensureGigaPubLoaded(2500);
+
+            if (typeof window.showGiga !== 'function') {
+                await playMonetagInterstitial();
+                return;
+            }
+
+            return new Promise((resolve) => {
+                let settled = false;
+
+                // Generous timeout so GigaPub ad doesn't prematurely fail on slower networks
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        playMonetagInterstitial().then(() => resolve());
+                    }
+                }, 8000);
+
+                try {
+                    const req = window.showGiga();
+                    if (req && typeof req.then === 'function') {
+                        req
+                            .then(() => {
+                                if (!settled) {
+                                    settled = true;
+                                    clearTimeout(timer);
+                                    resolve();
+                                }
+                            })
+                            .catch(() => {
+                                if (!settled) {
+                                    settled = true;
+                                    clearTimeout(timer);
+                                    playMonetagInterstitial().then(() => resolve());
+                                }
+                            });
+                    } else {
+                        setTimeout(() => {
+                            if (!settled) {
+                                settled = true;
+                                clearTimeout(timer);
+                                resolve();
+                            }
+                        }, 1500);
+                    }
+                } catch (e) {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        playMonetagInterstitial().then(() => resolve());
+                    }
+                }
+            });
         }
 
         async function refreshUserStats() {
@@ -345,24 +471,9 @@
             if(pageId === 'page-wallet') { refreshUserStats(); loadWithdrawalHistory(); }
         }
 
-        // Monetag In-App Interstitial Helper
-        function initMonetagInApp() {
-            if (typeof show_12158143 === 'function') {
-                show_12158143({
-                    type: 'inApp',
-                    inAppSettings: {
-                        frequency: 2,
-                        capping: 0.1,
-                        interval: 30,
-                        timeout: 5,
-                        everyPage: false
-                    }
-                });
-            }
-        }
-
         async function initApp() {
             try {
+                ensureGigaPubLoaded(2500);
                 await loadAdminSettings();
 
                 if (adminSettings.maintenance_mode) {
@@ -414,7 +525,6 @@
                     await verifyLinkStatus(); 
                     startAdFlow();
                 } else {
-                    // Dashboard par hi In-App auto ads chalenge taaki link unlock smooth rahe
                     initMonetagInApp();
                     document.getElementById('ui-loading').classList.add('hidden');
                     document.getElementById('ui-main-app').classList.remove('hidden');
@@ -639,7 +749,7 @@
             } catch(e) {}
         }
 
-        // ================= SMOOTH 2-AD WATERFALL FLOW =================
+        // ================= SINGLE AD FLOW (GIGAPUB FIRST -> MONETAG FALLBACK) =================
         function startAdFlow() {
             document.getElementById('ui-loading').classList.add('hidden'); 
             document.getElementById('ui-ad-viewer').classList.remove('hidden'); 
@@ -647,129 +757,29 @@
         }
 
         function setupAdStep() {
-            document.getElementById('ad-progress-badge').innerText = `Step ${currentAdStep} of ${totalAdsRequired}`;
+            document.getElementById('ad-progress-badge').innerText = "1 Ad to Unlock";
             document.getElementById('ad-timer-text').classList.remove('hidden'); 
             document.getElementById('ad-loader-ring').classList.add('hidden');
+            document.getElementById('ad-timer-text').innerHTML = '<i class="fa-solid fa-play text-indigo-400"></i>';
+            document.getElementById('ad-step-title').innerText = "Ready to Unlock";
+            document.getElementById('ad-step-desc').innerText = "Tap below to watch ad and open your link.";
 
             const btn = document.getElementById('btn-watch-ad'); 
-            btn.disabled = false;
-
-            if (currentAdStep === 1) {
-                document.getElementById('ad-timer-text').innerHTML = '<i class="fa-solid fa-play text-indigo-400"></i>';
-                document.getElementById('ad-step-title').innerText = "Verify & Unlock";
-                document.getElementById('ad-step-desc').innerText = "Tap below to verify and proceed to final step.";
-                btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30 transition-transform active:scale-95";
-                btn.innerHTML = '<i class="fa-solid fa-bolt mr-2"></i><span>Continue (1/2)</span>';
-            } else {
-                document.getElementById('ad-timer-text').innerHTML = '<i class="fa-solid fa-unlock text-emerald-400"></i>';
-                document.getElementById('ad-step-title').innerText = "Final Step";
-                document.getElementById('ad-step-desc').innerText = "Tap below to open your destination link immediately.";
-                btn.className = "w-full success-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-emerald-500/30 transition-transform active:scale-95";
-                btn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square mr-2"></i><span>Get Link (2/2)</span>';
-            }
-            
+            btn.disabled = false; 
+            btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30 transition-transform active:scale-95";
+            btn.innerHTML = '<i class="fa-solid fa-bolt mr-2"></i><span>Watch Ad & Get Link</span>'; 
             btn.onclick = executeAdClick;
-        }
-
-        // Helper: Monetag Rewarded Interstitial
-        function playMonetagInterstitial() {
-            return new Promise((resolve) => {
-                if (typeof show_12158143 === 'function') {
-                    show_12158143()
-                        .then(() => resolve())
-                        .catch(() => resolve());
-                } else {
-                    resolve();
-                }
-            });
-        }
-
-        // Helper: Monetag Rewarded Popup (with Interstitial fallback)
-        function playMonetagPopup() {
-            return new Promise((resolve) => {
-                if (typeof show_12158143 === 'function') {
-                    show_12158143('pop')
-                        .then(() => resolve())
-                        .catch(() => {
-                            // Agar popup me error aaye toh interstitial fallback
-                            playMonetagInterstitial().then(() => resolve());
-                        });
-                } else {
-                    resolve();
-                }
-            });
-        }
-
-        // Helper: GigaPub Primary with Timeout + Monetag Fallback
-        function playGigaPubWithFallback() {
-            return new Promise((resolve) => {
-                if (typeof window.showGiga === 'function') {
-                    let isSettled = false;
-
-                    // 4.5s timeout agar GigaPub server slow ho ya respond na kare
-                    const fallbackTimer = setTimeout(() => {
-                        if (!isSettled) {
-                            isSettled = true;
-                            playMonetagInterstitial().then(() => resolve());
-                        }
-                    }, 4500);
-
-                    try {
-                        window.showGiga()
-                            .then(() => {
-                                if (!isSettled) {
-                                    isSettled = true;
-                                    clearTimeout(fallbackTimer);
-                                    resolve();
-                                }
-                            })
-                            .catch(() => {
-                                if (!isSettled) {
-                                    isSettled = true;
-                                    clearTimeout(fallbackTimer);
-                                    // GigaPub fail hone par seedha Monetag Interstitial par shift
-                                    playMonetagInterstitial().then(() => resolve());
-                                }
-                            });
-                    } catch (err) {
-                        if (!isSettled) {
-                            isSettled = true;
-                            clearTimeout(fallbackTimer);
-                            playMonetagInterstitial().then(() => resolve());
-                        }
-                    }
-                } else {
-                    // GigaPub script load nahi hui toh direct Monetag
-                    playMonetagInterstitial().then(() => resolve());
-                }
-            });
         }
 
         async function executeAdClick() {
             const btn = document.getElementById('btn-watch-ad'); 
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Please wait...`;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading Ad...`;
             document.getElementById('ad-loader-ring').classList.remove('hidden'); 
             document.getElementById('ad-timer-text').classList.add('hidden');
             
-            if (currentAdStep === 1) {
-                // Ad 1: Sabse pehle GigaPub, server nahi mila toh Monetag Interstitial
-                await playGigaPubWithFallback();
-                handleAdSuccess();
-            } else {
-                // Ad 2: Monetag Rewarded Popup
-                await playMonetagPopup();
-                handleAdSuccess();
-            }
-        }
-
-        function handleAdSuccess() {
-            if (currentAdStep < totalAdsRequired) { 
-                currentAdStep++; 
-                setupAdStep(); 
-            } else { 
-                redirectToDestination(); 
-            }
+            await playPrimaryGigaPubThenMonetag();
+            redirectToDestination();
         }
 
         function openDestinationUrl(url) {
