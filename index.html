@@ -8,24 +8,26 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     
-    <!-- GigaPub SDK (Primary) -->
+    <!-- GigaPub SDK -->
     <script id="gigapub-sdk" src="https://ad.gigapub.tech/script?id=9251"></script>
-    <!-- Monetag SDK (Fallback & In-App) -->
+    <!-- Monetag SDK (Rewarded Interstitial, Popup & In-App) -->
     <script src='//libtl.com/sdk.js' data-zone='12158143' data-sdk='show_12158143'></script>
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Poppins', sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 80px; min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent;}
-        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.25rem; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); }
+        body { font-family: 'Poppins', sans-serif; background: #0b0e14; color: #f8fafc; padding-bottom: 80px; min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent;}
+        .glass-panel { background: rgba(24, 29, 41, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.25rem; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25); }
+        .task-card { background: #151923; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.15rem; transition: all 0.3s ease; }
+        .task-card.completed { border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), #151923); }
         .primary-gradient { background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); }
+        .purple-btn { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+        .blue-btn { background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); }
         .success-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
         .nav-item { color: #64748b; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .nav-item.active { color: #60a5fa; transform: translateY(-4px); }
         .nav-item.active .nav-icon { background: rgba(96, 165, 250, 0.15); color: #60a5fa; box-shadow: 0 0 15px rgba(96, 165, 250, 0.2); }
-        .ad-timer-circle { border-top-color: #3b82f6; animation: spin 1s linear infinite; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
         .fade-in { animation: fadeIn 0.3s ease-in-out; }
@@ -37,33 +39,33 @@
 <body>
 
     <!-- LOADING SCREEN -->
-    <div id="ui-loading" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0f172a] z-50">
+    <div id="ui-loading" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0b0e14] z-50">
         <i class="fa-solid fa-bolt text-5xl text-indigo-500 mb-4 animate-pulse"></i>
         <h2 class="text-2xl font-bold text-white mb-2" id="loading-title">Short2Earn</h2>
-        <p class="text-slate-400 text-sm" id="loading-text">Connecting to servers...</p>
+        <p class="text-slate-400 text-sm" id="loading-text">Server se connect ho raha hai...</p>
     </div>
 
     <!-- MAINTENANCE SCREEN -->
-    <div id="ui-maintenance" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0f172a] z-50 hidden fade-in">
+    <div id="ui-maintenance" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0b0e14] z-50 hidden fade-in">
         <div class="glass-panel p-8 max-w-sm text-center border border-amber-500/30">
             <div class="w-20 h-20 bg-amber-500/20 rounded-full mx-auto flex items-center justify-center mb-6"><i class="fa-solid fa-person-digging text-4xl text-amber-500"></i></div>
-            <h2 class="text-2xl font-bold text-white mb-2">Under Maintenance</h2>
-            <p class="text-sm text-slate-300 mb-6">We are currently upgrading our servers to serve you better. Please check back later!</p>
-            <button onclick="tg.close()" class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl transition-all hover:bg-slate-700">Close App</button>
+            <h2 class="text-2xl font-bold text-white mb-2">App Update Ho Raha Hai</h2>
+            <p class="text-sm text-slate-300 mb-6">Abhi server upgrade chal raha hai. Thodi der baad wapas check karein!</p>
+            <button onclick="tg.close()" class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl transition-all hover:bg-slate-700">App Band Karein</button>
         </div>
     </div>
 
     <!-- WARNING POPUP -->
-    <div id="warning-popup" class="fixed inset-0 z-[60] bg-[#0f172a]/90 backdrop-blur-sm flex items-center justify-center hidden fade-in">
+    <div id="warning-popup" class="fixed inset-0 z-[60] bg-[#0b0e14]/90 backdrop-blur-sm flex items-center justify-center hidden fade-in">
         <div class="glass-panel p-6 m-4 max-w-sm text-center border border-red-500/50 shadow-2xl shadow-red-500/20">
             <div class="w-16 h-16 bg-red-500/20 rounded-full mx-auto flex items-center justify-center mb-4"><i class="fa-solid fa-triangle-exclamation text-3xl text-red-500"></i></div>
-            <h2 class="text-xl font-bold text-white mb-2">Important Rules!</h2>
-            <p class="text-sm text-slate-300 mb-6"><span class="text-red-400 font-bold">1.</span> NO VPN Allowed.<br><span class="text-red-400 font-bold">2.</span> NO Self-Clicking.<br><br>Violations will result in an instant <span class="font-bold text-red-400">Account BAN</span> without payout.</p>
-            <button onclick="document.getElementById('warning-popup').classList.add('hidden')" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition-all">I Agree</button>
+            <h2 class="text-xl font-bold text-white mb-2">Zaroori Rules!</h2>
+            <p class="text-sm text-slate-300 mb-6"><span class="text-red-400 font-bold">1.</span> VPN bilkul use na karein.<br><span class="text-red-400 font-bold">2.</span> Khud ke link par click (Self-Click) na karein.<br><br>Rule todne par <span class="font-bold text-red-400">Account BAN</span> ho jayega aur payout nahi milega.</p>
+            <button onclick="document.getElementById('warning-popup').classList.add('hidden')" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition-all">Samajh Gaya (I Agree)</button>
         </div>
     </div>
 
-    <!-- MAIN APP UI -->
+    <!-- MAIN APP UI (DASHBOARD) -->
     <div id="ui-main-app" class="hidden">
         <header class="flex items-center justify-between p-4 glass-panel m-4 sticky top-4 z-30">
             <div class="flex items-center space-x-3">
@@ -78,10 +80,10 @@
         <div id="pages-container">
             <div id="page-home" class="page-content fade-in">
                 <div class="mx-4 mb-6 p-6 glass-panel relative overflow-hidden">
-                    <h2 class="text-xs font-bold text-indigo-400 mb-3 uppercase tracking-wider"><i class="fa-solid fa-link mr-2"></i> Create Short Link</h2>
-                    <input type="url" id="long-url-input" placeholder="Paste your long URL here..." class="w-full bg-slate-900/80 border border-slate-700 text-white rounded-xl p-4 mb-4 focus:outline-none focus:border-indigo-500 transition-colors text-sm shadow-inner">
+                    <h2 class="text-xs font-bold text-indigo-400 mb-3 uppercase tracking-wider"><i class="fa-solid fa-link mr-2"></i> Naya Short Link Banayein</h2>
+                    <input type="url" id="long-url-input" placeholder="Apna lamba link (URL) yahan paste karein..." class="w-full bg-slate-900/80 border border-slate-700 text-white rounded-xl p-4 mb-4 focus:outline-none focus:border-indigo-500 transition-colors text-sm shadow-inner">
                     <button id="btn-shorten" class="w-full primary-gradient hover:opacity-90 text-white font-bold py-4 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/25 transition-transform active:scale-95">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i><span>Shorten & Earn</span>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i><span>Link Short Karein & Kamayein</span>
                     </button>
                     <div id="shorten-result" class="hidden mt-5 p-2 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 rounded-xl">
                         <div class="flex justify-between items-center bg-slate-900 rounded-lg p-3">
@@ -94,14 +96,14 @@
                 <div class="grid grid-cols-2 gap-4 mx-4 mb-6">
                     <div class="glass-panel p-5 text-center relative overflow-hidden">
                         <div class="absolute -right-3 -bottom-3 opacity-5"><i class="fa-solid fa-chart-line text-6xl"></i></div>
-                        <div class="text-slate-400 text-xs mb-1 uppercase font-semibold">Today's Earn</div><div class="text-2xl font-bold text-emerald-400" id="stat-today-earn">$0.00</div>
+                        <div class="text-slate-400 text-xs mb-1 uppercase font-semibold">Aaj Ki Kamai</div><div class="text-2xl font-bold text-emerald-400" id="stat-today-earn">$0.00</div>
                     </div>
                     <div class="glass-panel p-5 text-center relative overflow-hidden">
                         <div class="absolute -right-3 -bottom-3 opacity-5"><i class="fa-solid fa-eye text-6xl"></i></div>
                         <div class="text-slate-400 text-xs mb-1 uppercase font-semibold">Total Views</div><div class="text-2xl font-bold text-white" id="stat-views">0</div>
                     </div>
                     <div class="glass-panel p-5 col-span-2 flex justify-between items-center bg-gradient-to-r from-slate-800 to-indigo-900/30">
-                        <div><div class="text-indigo-300 text-xs font-bold uppercase mb-1">Global CPM Rate</div><div class="text-[10px] text-slate-400">Valid for all countries</div></div>
+                        <div><div class="text-indigo-300 text-xs font-bold uppercase mb-1">Global CPM Rate</div><div class="text-[10px] text-slate-400">Sabhi countries ke liye valid</div></div>
                         <div class="text-3xl font-bold text-indigo-400" id="stat-cpm">$0.00</div>
                     </div>
                 </div>
@@ -112,17 +114,17 @@
                         <input type="month" id="report-month" class="bg-slate-900 border border-slate-700 text-xs text-white rounded p-1.5 focus:outline-none focus:border-indigo-500">
                     </div>
                     <div id="earnings-list" class="space-y-2 max-h-60 overflow-y-auto pr-2">
-                        <div class="text-center text-slate-500 py-6 text-xs">Loading data...</div>
+                        <div class="text-center text-slate-500 py-6 text-xs">Data load ho raha hai...</div>
                     </div>
                 </div>
             </div>
 
             <div id="page-links" class="page-content hidden mx-4 mb-6 fade-in">
                 <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-xl font-bold text-white"><i class="fa-solid fa-link text-indigo-400 mr-2"></i> My Links</h2>
+                    <h2 class="text-xl font-bold text-white"><i class="fa-solid fa-link text-indigo-400 mr-2"></i> Mere Links</h2>
                 </div>
                 <div id="links-list" class="space-y-4">
-                    <div class="text-center text-slate-500 py-10"><i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 block"></i> Loading...</div>
+                    <div class="text-center text-slate-500 py-10"><i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 block"></i> Load ho raha hai...</div>
                 </div>
             </div>
 
@@ -130,8 +132,8 @@
                 <div class="glass-panel p-6 text-center mb-6 relative overflow-hidden">
                     <div class="absolute inset-0 bg-gradient-to-b from-indigo-500/10 to-transparent pointer-events-none"></div>
                     <div class="w-20 h-20 rounded-full bg-slate-800 border border-indigo-500/30 mx-auto flex items-center justify-center mb-4 text-3xl text-indigo-400 relative z-10 shadow-lg shadow-indigo-500/20"><i class="fa-solid fa-users"></i></div>
-                    <h2 class="text-2xl font-bold text-white mb-2">Invite Friends</h2>
-                    <p class="text-sm text-slate-300 mb-6">Earn a lifetime <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 rounded" id="refer-commission">10%</span> commission from your friends' earnings!</p>
+                    <h2 class="text-2xl font-bold text-white mb-2">Dosto Ko Invite Karein</h2>
+                    <p class="text-sm text-slate-300 mb-6">Apne dosto ki har kamai par lifetime <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 rounded" id="refer-commission">10%</span> commission paayein!</p>
                     <div class="bg-slate-900 rounded-xl p-2 flex items-center justify-between border border-slate-700">
                         <span id="referral-link-display" class="text-xs font-mono text-slate-300 truncate px-3 w-[75%]">Generating...</span>
                         <button id="btn-copy-referral" class="primary-gradient text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-lg active:scale-95 transition-transform">Copy</button>
@@ -144,19 +146,19 @@
                         <div class="text-3xl font-bold text-white" id="stat-referrals">0</div>
                     </div>
                     <div class="glass-panel p-5 text-center border border-emerald-500/30 bg-emerald-900/10">
-                        <div class="text-emerald-400 text-xs mb-2 uppercase font-semibold">Total Earned</div>
+                        <div class="text-emerald-400 text-xs mb-2 uppercase font-semibold">Referral Kamai</div>
                         <div class="text-3xl font-bold text-emerald-400" id="ref-earnings">$0.00</div>
                     </div>
                 </div>
 
                 <h3 class="text-sm font-bold text-white mb-3 px-2 flex items-center"><i class="fa-solid fa-list-check mr-2 text-indigo-400"></i> Referrals List</h3>
                 <div id="referrals-list" class="space-y-3">
-                    <div class="text-center text-slate-500 py-6 text-sm glass-panel">Loading details...</div>
+                    <div class="text-center text-slate-500 py-6 text-sm glass-panel">Details load ho rahi hain...</div>
                 </div>
             </div>
 
             <div id="page-wallet" class="page-content hidden mx-4 mb-6 fade-in">
-                <h2 class="text-xl font-bold mb-4 text-white"><i class="fa-solid fa-wallet text-emerald-400 mr-2"></i> My Wallet</h2>
+                <h2 class="text-xl font-bold mb-4 text-white"><i class="fa-solid fa-wallet text-emerald-400 mr-2"></i> Mera Wallet</h2>
                 
                 <div class="glass-panel p-8 mb-6 text-center border border-emerald-500/30 bg-gradient-to-br from-emerald-900/20 to-transparent relative overflow-hidden">
                     <i class="fa-solid fa-coins absolute -right-6 -bottom-6 text-8xl text-emerald-500/10"></i>
@@ -166,33 +168,33 @@
                 </div>
 
                 <div class="glass-panel p-6 mb-6 border border-slate-700">
-                    <h3 class="font-bold text-sm text-white mb-4 uppercase tracking-wider border-b border-slate-700 pb-2">Request Payout</h3>
+                    <h3 class="font-bold text-sm text-white mb-4 uppercase tracking-wider border-b border-slate-700 pb-2">Paisa Nikalein (Withdraw)</h3>
                     
                     <div class="mb-4">
-                        <label class="block text-xs font-bold text-slate-400 mb-2">Select Payment Method</label>
+                        <label class="block text-xs font-bold text-slate-400 mb-2">Payment Method Chunein</label>
                         <select id="withdraw-method" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500">
-                            <option value="">Loading methods...</option>
+                            <option value="">Methods load ho rahe hain...</option>
                         </select>
                     </div>
 
                     <div class="mb-4">
-                        <label class="block text-xs font-bold text-slate-400 mb-2">Payment Details (UPI/Address/Number)</label>
-                        <input type="text" id="withdraw-details" placeholder="Enter valid details..." class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-bold text-slate-400 mb-2">Payment Details (UPI ID / Number / Address)</label>
+                        <input type="text" id="withdraw-details" placeholder="Sahi UPI ya details daalein..." class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
 
                     <div class="mb-6">
-                        <label class="block text-xs font-bold text-slate-400 mb-2">Amount to Withdraw ($)</label>
+                        <label class="block text-xs font-bold text-slate-400 mb-2">Kitna Amount Nikalna Hai ($)</label>
                         <input type="number" step="0.01" id="withdraw-amount" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
 
                     <button id="btn-submit-withdraw" onclick="submitWithdrawal()" class="w-full success-gradient hover:opacity-90 text-white font-bold py-4 rounded-xl shadow-lg flex justify-center items-center space-x-2 transition-transform active:scale-95">
-                        <i class="fa-solid fa-money-bill-transfer"></i><span>Submit Request</span>
+                        <i class="fa-solid fa-money-bill-transfer"></i><span>Withdraw Request Bhejein</span>
                     </button>
                 </div>
 
                 <h3 class="font-bold text-sm text-slate-300 mb-3 px-2"><i class="fa-solid fa-clock-rotate-left mr-2"></i> Payout History</h3>
                 <div id="withdrawal-history-list" class="space-y-3">
-                    <div class="glass-panel p-6 text-center text-slate-500 text-xs">No transactions yet.</div>
+                    <div class="glass-panel p-6 text-center text-slate-500 text-xs">Abhi tak koi transaction nahi hui hai.</div>
                 </div>
             </div>
 
@@ -206,12 +208,12 @@
 
                 <div class="glass-panel p-5 mb-4 border border-indigo-500/30 shadow-lg">
                     <h3 class="text-xs font-bold text-indigo-400 mb-2 uppercase tracking-wider flex items-center">
-                        <i class="fa-solid fa-robot mr-2"></i> Connect Telegram Bot (API)
+                        <i class="fa-solid fa-robot mr-2"></i> Telegram Bot Connect Karein (API)
                     </h3>
-                    <p class="text-[11px] text-slate-300 mb-3">Apne bot me is API Key ko connect karein taaki links direct convert hon:</p>
+                    <p class="text-[11px] text-slate-300 mb-3">Apne bot me is API Key ko lagayein taaki links direct convert hon:</p>
                     
                     <div class="bg-slate-900 rounded-lg p-2.5 flex items-center justify-between border border-slate-700 mb-3">
-                        <span id="user-api-token" class="text-xs font-mono text-emerald-400 truncate w-[75%]">Loading API Key...</span>
+                        <span id="user-api-token" class="text-xs font-mono text-emerald-400 truncate w-[75%]">API Key load ho rahi hai...</span>
                         <button onclick="copyText(document.getElementById('user-api-token').innerText)" class="bg-slate-800 px-3 py-1.5 rounded text-xs font-bold text-slate-300 hover:text-white">Copy</button>
                     </div>
 
@@ -250,7 +252,7 @@
             </div>
         </div>
 
-        <nav class="fixed bottom-0 left-0 w-full bg-[#0f172a]/95 backdrop-blur-xl border-t border-slate-800 z-40 pb-safe">
+        <nav class="fixed bottom-0 left-0 w-full bg-[#0b0e14]/95 backdrop-blur-xl border-t border-slate-800 z-40 pb-safe">
             <div class="flex justify-between items-end px-2 pt-2 pb-3">
                 <button class="nav-btn nav-item active flex flex-col items-center w-1/5" data-target="page-home"><div class="nav-icon w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-house"></i></div><span class="text-[10px] font-medium tracking-wide">Home</span></button>
                 <button class="nav-btn nav-item flex flex-col items-center w-1/5" data-target="page-links"><div class="nav-icon w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-link"></i></div><span class="text-[10px] font-medium tracking-wide">Links</span></button>
@@ -261,18 +263,101 @@
         </nav>
     </div>
 
-    <!-- AD VIEWING UI (SINGLE SMOOTH STEP) -->
-    <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col items-center justify-between p-4 py-6 z-50">
-        <div class="glass-panel w-full max-w-sm p-8 text-center shadow-2xl relative overflow-hidden my-auto">
-            <div id="ad-progress-badge" class="bg-indigo-500/20 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block border border-indigo-500/30">1 Ad to Unlock</div>
-            <div id="ad-timer-container" class="w-24 h-24 mx-auto rounded-full bg-slate-900 border-4 border-indigo-500/40 flex items-center justify-center mb-6 relative shadow-inner">
-                <div class="absolute inset-0 rounded-full border-4 border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
-                <span id="ad-timer-text" class="text-3xl font-bold text-indigo-400"><i class="fa-solid fa-play"></i></span>
+    <!-- ===================================================================== -->
+    <!-- LINK UNLOCKER UI (2 INTERSTITIAL AD STEPS - NO DIRECT/SMART LINKS)    -->
+    <!-- ===================================================================== -->
+    <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col justify-between p-4 py-5 z-50 max-w-md mx-auto">
+        <div>
+            <!-- Top Subtitle -->
+            <p class="text-xs text-slate-400 mb-3 px-1">Apna destination link kholne ke liye neeche diye gaye dono ads poore dekhein.</p>
+
+            <!-- Locked Status Banner -->
+            <div id="lock-status-card" class="task-card p-4 mb-5 relative overflow-hidden flex items-center justify-between">
+                <div class="z-10">
+                    <h2 id="lock-banner-title" class="text-base font-bold text-white mb-0.5">Aapka Link Locked Hai 🔒</h2>
+                    <p id="lock-banner-desc" class="text-xs text-slate-400">Link unlock karne ke liye dono steps complete karein.</p>
+                </div>
+                <i id="lock-bg-icon" class="fa-solid fa-lock text-5xl text-white/[0.06] absolute right-4 -bottom-1"></i>
             </div>
-            <h2 class="text-2xl font-bold mb-2 text-white" id="ad-step-title">Ready to Unlock</h2>
-            <p class="text-xs text-slate-400 mb-6" id="ad-step-desc">Tap below to view ad and open your destination link.</p>
-            <button id="btn-watch-ad" class="w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30 transition-transform active:scale-95">
-                <i class="fa-solid fa-bolt mr-2"></i><span>Watch Ad & Get Link</span>
+
+            <!-- Tasks Counter Header -->
+            <div class="flex items-center justify-between mb-3 px-1">
+                <span class="text-[11px] font-bold tracking-wider uppercase text-slate-400">
+                    STEPS POORE KAREIN (<span id="tasks-completed-count" class="text-white">0</span>/2)
+                </span>
+                <span id="tasks-status-pill" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                    0/2 Done
+                </span>
+            </div>
+
+            <!-- STEP 1: INTERSTITIAL AD 1 -->
+            <div id="task-card-1" class="task-card p-4 mb-4">
+                <div class="flex items-start space-x-3 mb-3.5">
+                    <div id="task1-num-badge" class="w-7 h-7 rounded-full bg-purple-500/20 text-purple-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-purple-500/30">
+                        1
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-purple-600/25 border border-purple-500/30 flex items-center justify-center shrink-0 text-purple-400 text-base">
+                        <i class="fa-solid fa-play"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white">Pehla Ad Dekhein</h3>
+                            <span id="task1-done-tag" class="hidden text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                                <i class="fa-solid fa-check mr-1"></i>Done
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                            Neeche button dabakar pehla ad poora dekhein, phir Continue dabayein.
+                        </p>
+                    </div>
+                </div>
+                <button id="btn-task-1" onclick="handleTask1WatchAd()" class="w-full purple-btn hover:opacity-95 text-white font-semibold py-3 rounded-xl text-sm shadow-lg shadow-purple-600/20 transition-all active:scale-[0.98] flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-circle-play"></i>
+                    <span>Watch Ad 1</span>
+                </button>
+            </div>
+
+            <!-- STEP 2: INTERSTITIAL AD 2 -->
+            <div id="task-card-2" class="task-card p-4 mb-4">
+                <div class="flex items-start space-x-3 mb-3.5">
+                    <div id="task2-num-badge" class="w-7 h-7 rounded-full bg-sky-500/20 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-sky-500/30">
+                        2
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center shrink-0 text-sky-400 text-base">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white">Doosra Ad Dekhein</h3>
+                            <span id="task2-done-tag" class="hidden text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                                <i class="fa-solid fa-check mr-1"></i>Done
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                            Ab doosra ad poora dekhein—is ke baad aapka link seedha khul jayega!
+                        </p>
+                    </div>
+                </div>
+
+                <button id="btn-task-2" onclick="handleTask2WatchAd()" class="w-full blue-btn hover:opacity-95 text-white font-semibold py-3 rounded-xl text-sm shadow-lg shadow-sky-600/20 transition-all active:scale-[0.98] flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-circle-play"></i>
+                    <span>Watch Ad 2</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Info Banner & Final Unlock Button -->
+        <div class="mt-2">
+            <div class="rounded-xl p-3.5 mb-3 bg-amber-500/10 border border-amber-500/25 flex items-center space-x-3">
+                <i class="fa-solid fa-gift text-amber-400 text-lg shrink-0"></i>
+                <p class="text-xs text-slate-200 leading-snug">
+                    Dono ads poore hote hi aapka link <span class="text-amber-400 font-semibold">automatically unlock</span> ho jayega!
+                </p>
+            </div>
+
+            <button id="btn-final-unlock" disabled onclick="redirectToDestination()" class="w-full bg-slate-800/90 text-slate-400 border border-slate-700/80 font-bold py-3.5 rounded-xl text-sm flex items-center justify-center space-x-2 transition-all cursor-not-allowed">
+                <i class="fa-solid fa-lock"></i>
+                <span>Link Unlock Karne Ke Liye Dono Ads Dekhein</span>
             </button>
         </div>
     </div>
@@ -283,10 +368,10 @@
             <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mb-4">
                 <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-400" id="redirect-spinner"></i>
             </div>
-            <h2 class="text-2xl font-bold mb-2 text-white" id="redirect-title">Redirecting...</h2>
-            <p class="text-xs text-slate-400 mb-6" id="redirect-status">Ad completed! Taking you to your destination link...</p>
-            <a id="btn-get-link" href="#" target="_blank" class="hidden w-full success-gradient text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-emerald-500/30 flex items-center justify-center">
-                <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> Open Link Manually
+            <h2 class="text-2xl font-bold mb-2 text-white" id="redirect-title">Link Khul Raha Hai...</h2>
+            <p class="text-xs text-slate-400 mb-6" id="redirect-status">Dono ads poore ho gaye! Aapko aapke destination link par bheja ja raha hai...</p>
+            <a id="btn-get-link" href="#" target="_blank" class="hidden w-full success-gradient text-white font-bold py-4 rounded-xl text-base shadow-lg shadow-emerald-500/30 flex items-center justify-center">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> Link Yahan Se Kholein
             </a>
         </div>
         <div class="w-full py-2"></div>
@@ -306,18 +391,23 @@
         
         const tg = window.Telegram.WebApp;
         tg.expand();
-        tg.setHeaderColor('#0f172a');
+        tg.setHeaderColor('#0b0e14');
 
         window.invalidClickReason = null; 
+
+        // Task state variables
+        let task1Completed = false;
+        let task2Completed = false;
+        let rewardSent = false;
 
         function safeAlert(msg) { try { tg.showAlert(msg); } catch(e) { alert(msg); } }
         function copyText(text) {
             const el = document.createElement('textarea'); el.value = text; document.body.appendChild(el); el.select();
-            try { document.execCommand('copy'); safeAlert("Copied to clipboard!"); } catch (e) {} document.body.removeChild(el);
+            try { document.execCommand('copy'); safeAlert("Link copy ho gaya!"); } catch (e) {} document.body.removeChild(el);
         }
 
         // Ensure GigaPub SDK script is present and ready
-        function ensureGigaPubLoaded(timeoutMs = 3000) {
+        function ensureGigaPubLoaded(timeoutMs = 2500) {
             return new Promise((resolve) => {
                 if (typeof window.showGiga === 'function') {
                     return resolve(true);
@@ -346,33 +436,31 @@
 
         // Monetag Rewarded Interstitial
         function playMonetagInterstitial() {
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 if (typeof show_12158143 === 'function') {
                     show_12158143()
-                        .then(() => resolve())
-                        .catch(() => resolve());
+                        .then(() => resolve(true))
+                        .catch((err) => reject(err));
                 } else {
-                    resolve();
+                    reject(new Error("Monetag SDK not loaded"));
                 }
             });
         }
 
-        // Monetag Rewarded Popup helper (with interstitial fallback)
+        // Monetag Rewarded Popup
         function playMonetagPopup() {
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 if (typeof show_12158143 === 'function') {
                     show_12158143('pop')
-                        .then(() => resolve())
-                        .catch(() => {
-                            playMonetagInterstitial().then(() => resolve());
-                        });
+                        .then(() => resolve(true))
+                        .catch((err) => reject(err));
                 } else {
-                    resolve();
+                    reject(new Error("Monetag SDK not loaded"));
                 }
             });
         }
 
-        // Monetag In-App Interstitial
+        // Monetag In-App Interstitial (Auto ads on Dashboard & Unlocker)
         function initMonetagInApp() {
             if (typeof show_12158143 === 'function') {
                 show_12158143({
@@ -388,61 +476,67 @@
             }
         }
 
-        // Primary: GigaPub (resilient wait) -> Fallback: Monetag Interstitial
-        async function playPrimaryGigaPubThenMonetag() {
+        // GigaPub Interstitial / Rewarded
+        async function playGigaPubAd() {
             await ensureGigaPubLoaded(2500);
-
-            if (typeof window.showGiga !== 'function') {
-                await playMonetagInterstitial();
-                return;
-            }
+            if (typeof window.showGiga !== 'function') return false;
 
             return new Promise((resolve) => {
                 let settled = false;
-
-                // Generous timeout so GigaPub ad doesn't prematurely fail on slower networks
                 const timer = setTimeout(() => {
-                    if (!settled) {
-                        settled = true;
-                        playMonetagInterstitial().then(() => resolve());
-                    }
+                    if (!settled) { settled = true; resolve(false); }
                 }, 8000);
 
                 try {
                     const req = window.showGiga();
                     if (req && typeof req.then === 'function') {
-                        req
-                            .then(() => {
-                                if (!settled) {
-                                    settled = true;
-                                    clearTimeout(timer);
-                                    resolve();
-                                }
-                            })
-                            .catch(() => {
-                                if (!settled) {
-                                    settled = true;
-                                    clearTimeout(timer);
-                                    playMonetagInterstitial().then(() => resolve());
-                                }
-                            });
+                        req.then(() => {
+                            if (!settled) { settled = true; clearTimeout(timer); resolve(true); }
+                        }).catch(() => {
+                            if (!settled) { settled = true; clearTimeout(timer); resolve(false); }
+                        });
                     } else {
                         setTimeout(() => {
-                            if (!settled) {
-                                settled = true;
-                                clearTimeout(timer);
-                                resolve();
-                            }
-                        }, 1500);
+                            if (!settled) { settled = true; clearTimeout(timer); resolve(true); }
+                        }, 2000);
                     }
                 } catch (e) {
-                    if (!settled) {
-                        settled = true;
-                        clearTimeout(timer);
-                        playMonetagInterstitial().then(() => resolve());
-                    }
+                    if (!settled) { settled = true; clearTimeout(timer); resolve(false); }
                 }
             });
+        }
+
+        // Step 1 Ad Chain: Monetag Rewarded Interstitial -> Monetag Popup -> GigaPub
+        async function playStep1Ad() {
+            try {
+                await playMonetagInterstitial();
+                return true;
+            } catch (e1) {
+                try {
+                    await playMonetagPopup();
+                    return true;
+                } catch (e2) {
+                    return await playGigaPubAd();
+                }
+            }
+        }
+
+        // Step 2 Ad Chain: GigaPub (or Monetag Rewarded Popup -> Monetag Interstitial)
+        async function playStep2Ad() {
+            const gigaOk = await playGigaPubAd();
+            if (gigaOk) return true;
+
+            try {
+                await playMonetagPopup();
+                return true;
+            } catch (e1) {
+                try {
+                    await playMonetagInterstitial();
+                    return true;
+                } catch (e2) {
+                    return false;
+                }
+            }
         }
 
         async function refreshUserStats() {
@@ -473,7 +567,7 @@
 
         async function initApp() {
             try {
-                ensureGigaPubLoaded(2500);
+                ensureGigaPubLoaded(2000);
                 await loadAdminSettings();
 
                 if (adminSettings.maintenance_mode) {
@@ -487,7 +581,7 @@
                 if (tg.initDataUnsafe?.user) {
                     const user = tg.initDataUnsafe.user;
                     let { data: existUser } = await dbClient.from('users').select('*').eq('telegram_id', user.id).maybeSingle();
-                    if (existUser && existUser.is_blocked) return document.getElementById('loading-title').innerText = "Account Blocked";
+                    if (existUser && existUser.is_blocked) return document.getElementById('loading-title').innerText = "Account Blocked Hai";
 
                     if (!existUser) {
                         const randomToken = Math.random().toString(36).substring(2) + Math.random().toString(36).substring(2);
@@ -520,12 +614,14 @@
                     currentUserData = existUser;
                 }
 
+                // Initialize Monetag In-App Interstitial across the app
+                initMonetagInApp();
+
                 if (startParam && startParam.startsWith('link_')) {
                     window.currentShortId = startParam.replace('link_', '');
                     await verifyLinkStatus(); 
                     startAdFlow();
                 } else {
-                    initMonetagInApp();
                     document.getElementById('ui-loading').classList.add('hidden');
                     document.getElementById('ui-main-app').classList.remove('hidden');
                     setupDashboard();
@@ -561,7 +657,7 @@
             
             const u = tg.initDataUnsafe?.user;
             if(u) {
-                document.getElementById('user-greeting').innerText = `Hello, ${u.first_name}!`;
+                document.getElementById('user-greeting').innerText = `Namaste, ${u.first_name}!`;
                 document.getElementById('profile-name').innerText = u.first_name;
                 document.getElementById('profile-avatar').innerText = u.first_name.charAt(0);
                 document.getElementById('profile-id').innerText = `ID: ${u.id}`;
@@ -587,7 +683,7 @@
 
             const methods = (adminSettings.payment_methods || "UPI").split(',');
             const sel = document.getElementById('withdraw-method');
-            sel.innerHTML = '<option value="">Choose Method...</option>';
+            sel.innerHTML = '<option value="">Method Chunein...</option>';
             methods.forEach(m => {
                 const opt = document.createElement('option');
                 opt.value = m.trim(); opt.innerText = m.trim();
@@ -598,7 +694,7 @@
             
             document.getElementById('btn-shorten').addEventListener('click', async function() {
                 const url = document.getElementById('long-url-input').value.trim();
-                if (!url.startsWith('http')) return safeAlert("Please enter a valid URL (http/https)"); 
+                if (!url.startsWith('http')) return safeAlert("Kripya sahi URL daalein (http/https se shuru hona chahiye)"); 
                 this.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>'; this.disabled = true;
                 try {
                     const shortId = Math.random().toString(36).substring(2, 8);
@@ -606,8 +702,8 @@
                     document.getElementById('short-link-display').innerText = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=link_${shortId}`;
                     document.getElementById('shorten-result').classList.remove('hidden');
                     document.getElementById('long-url-input').value = '';
-                } catch (e) { safeAlert("Error generating link."); } 
-                finally { this.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>Shorten & Earn</span>'; this.disabled = false; }
+                } catch (e) { safeAlert("Link banane me error aaya."); } 
+                finally { this.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>Link Short Karein & Kamayein</span>'; this.disabled = false; }
             });
 
             document.getElementById('btn-copy-link').addEventListener('click', () => copyText(document.getElementById('short-link-display').innerText));
@@ -625,13 +721,13 @@
             const minW = parseFloat(adminSettings.min_withdraw || 5);
             const bal = parseFloat(currentUserData?.balance || 0);
 
-            if(!method) return safeAlert("Please select a payment method.");
-            if(!details) return safeAlert("Please enter payment details.");
-            if(!amount || isNaN(amount) || amount < minW) return safeAlert(`Minimum withdrawal is $${minW.toFixed(2)}`);
-            if(amount > bal) return safeAlert("Insufficient balance!");
+            if(!method) return safeAlert("Pehle payment method chunein.");
+            if(!details) return safeAlert("Apni UPI ID ya payment details daalein.");
+            if(!amount || isNaN(amount) || amount < minW) return safeAlert(`Kam se kam $${minW.toFixed(2)} withdraw kar sakte hain.`);
+            if(amount > bal) return safeAlert("Aapke wallet me itna balance nahi hai!");
 
             const btn = document.getElementById('btn-submit-withdraw');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Processing...</span>'; btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Request Bheji Ja Rahi Hai...</span>'; btn.disabled = true;
 
             try {
                 const newBal = bal - amount;
@@ -647,18 +743,18 @@
                 document.getElementById('wallet-balance-page').innerText = `$${newBal.toFixed(2)}`;
                 document.getElementById('withdraw-amount').value = '';
                 document.getElementById('withdraw-details').value = '';
-                safeAlert("Withdrawal Request Submitted Successfully!");
+                safeAlert("Withdrawal Request Safaltapoorvak Bhej Di Gayi Hai!");
                 loadWithdrawalHistory();
-            } catch(e) { safeAlert("Error submitting request."); }
+            } catch(e) { safeAlert("Request bhejne me error aaya."); }
             
-            btn.innerHTML = '<i class="fa-solid fa-money-bill-transfer"></i><span>Submit Request</span>'; btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-money-bill-transfer"></i><span>Withdraw Request Bhejein</span>'; btn.disabled = false;
         }
 
         async function loadWithdrawalHistory() {
             const list = document.getElementById('withdrawal-history-list');
             try {
                 const { data } = await dbClient.from('withdrawals').select('*').eq('user_id', currentUserData.id).order('created_at', { ascending: false });
-                if(!data || data.length === 0) return list.innerHTML = '<div class="glass-panel p-6 text-center text-slate-500 text-xs">No transactions yet.</div>';
+                if(!data || data.length === 0) return list.innerHTML = '<div class="glass-panel p-6 text-center text-slate-500 text-xs">Abhi tak koi transaction nahi hui hai.</div>';
                 
                 list.innerHTML = '';
                 data.forEach(w => {
@@ -686,7 +782,7 @@
             const list = document.getElementById('links-list');
             try {
                 const { data } = await dbClient.from('links').select('*').eq('user_id', currentUserData.id).order('created_at', { ascending: false }).limit(20);
-                if (!data || data.length === 0) return list.innerHTML = '<div class="text-center text-slate-500 py-10">No links created yet.</div>';
+                if (!data || data.length === 0) return list.innerHTML = '<div class="text-center text-slate-500 py-10">Abhi tak koi link nahi banaya gaya hai.</div>';
                 list.innerHTML = '';
                 data.forEach(l => {
                     const shortUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=link_${l.short_id}`;
@@ -701,7 +797,7 @@
             try {
                 const { data: refs } = await dbClient.from('referrals').select('*').eq('referrer_tg_id', currentUserData.telegram_id).order('created_at', { ascending: false });
                 if (!refs || refs.length === 0) {
-                    listContainer.innerHTML = '<div class="text-center text-slate-500 py-6 text-sm glass-panel">You have not referred anyone yet.</div>';
+                    listContainer.innerHTML = '<div class="text-center text-slate-500 py-6 text-sm glass-panel">Aapne abhi tak kisi ko refer nahi kiya hai.</div>';
                     document.getElementById('stat-referrals').innerText = 0; return;
                 }
                 const refIds = refs.map(r => r.referred_tg_id);
@@ -710,18 +806,18 @@
 
                 listContainer.innerHTML = '';
                 refs.forEach(ref => {
-                    const uName = userNames[ref.referred_tg_id] || "Unknown User";
-                    listContainer.innerHTML += `<div class="glass-panel p-4 flex justify-between items-center mb-3"><span class="font-bold text-white text-sm"><i class="fa-solid fa-user text-slate-500 mr-2"></i>${uName}</span><span class="bg-amber-500/20 text-amber-400 px-2 py-1 rounded text-[10px] font-bold">Registered</span></div>`;
+                    const uName = userNames[ref.referred_tg_id] || "User";
+                    listContainer.innerHTML += `<div class="glass-panel p-4 flex justify-between items-center mb-3"><span class="font-bold text-white text-sm"><i class="fa-solid fa-user text-slate-500 mr-2"></i>${uName}</span><span class="bg-amber-500/20 text-amber-400 px-2 py-1 rounded text-[10px] font-bold">Joined</span></div>`;
                 });
                 document.getElementById('stat-referrals').innerText = refs.length;
-            } catch (e) { listContainer.innerHTML = '<div class="text-center text-red-400 py-6 text-sm glass-panel">Error loading data.</div>'; }
+            } catch (e) { listContainer.innerHTML = '<div class="text-center text-red-400 py-6 text-sm glass-panel">Data load nahi ho paya.</div>'; }
         }
 
         async function generateDateReport() {
             const listDiv = document.getElementById('earnings-list');
             const monthStr = document.getElementById('report-month').value;
             if(!monthStr || !currentUserData?.id) return;
-            listDiv.innerHTML = '<div class="text-center text-slate-500 py-4"><i class="fa-solid fa-circle-notch fa-spin"></i> Fetching...</div>';
+            listDiv.innerHTML = '<div class="text-center text-slate-500 py-4"><i class="fa-solid fa-circle-notch fa-spin"></i> Data aa raha hai...</div>';
 
             const [year, month] = monthStr.split('-');
             const startDate = new Date(year, month - 1, 1).toISOString();
@@ -729,11 +825,11 @@
 
             try {
                 const { data: links } = await dbClient.from('links').select('id').eq('user_id', currentUserData.id);
-                if(!links || links.length === 0) return listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No data found.</div>';
+                if(!links || links.length === 0) return listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">Koi data nahi mila.</div>';
                 
                 const linkIds = links.map(l => l.id);
                 const { data: clicks } = await dbClient.from('click_logs').select('created_at').in('link_id', linkIds).gte('created_at', startDate).lt('created_at', endDate);
-                if(!clicks || clicks.length === 0) return listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No earnings this month.</div>';
+                if(!clicks || clicks.length === 0) return listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">Is mahine koi kamai nahi hui.</div>';
 
                 let dailyData = {};
                 clicks.forEach(c => {
@@ -749,38 +845,114 @@
             } catch(e) {}
         }
 
-        // ================= SINGLE AD FLOW (GIGAPUB FIRST -> MONETAG FALLBACK) =================
+        // =========================================================================
+        // 2-STEP INTERSTITIAL UNLOCKER LOGIC (NO DIRECT / SMART LINKS)
+        // =========================================================================
         function startAdFlow() {
             document.getElementById('ui-loading').classList.add('hidden'); 
             document.getElementById('ui-ad-viewer').classList.remove('hidden'); 
-            setupAdStep();
+            updateTaskProgressUI();
         }
 
-        function setupAdStep() {
-            document.getElementById('ad-progress-badge').innerText = "1 Ad to Unlock";
-            document.getElementById('ad-timer-text').classList.remove('hidden'); 
-            document.getElementById('ad-loader-ring').classList.add('hidden');
-            document.getElementById('ad-timer-text').innerHTML = '<i class="fa-solid fa-play text-indigo-400"></i>';
-            document.getElementById('ad-step-title').innerText = "Ready to Unlock";
-            document.getElementById('ad-step-desc').innerText = "Tap below to watch ad and open your link.";
+        function updateTaskProgressUI() {
+            const doneCount = (task1Completed ? 1 : 0) + (task2Completed ? 1 : 0);
+            document.getElementById('tasks-completed-count').innerText = doneCount;
 
-            const btn = document.getElementById('btn-watch-ad'); 
-            btn.disabled = false; 
-            btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30 transition-transform active:scale-95";
-            btn.innerHTML = '<i class="fa-solid fa-bolt mr-2"></i><span>Watch Ad & Get Link</span>'; 
-            btn.onclick = executeAdClick;
+            const pill = document.getElementById('tasks-status-pill');
+            const finalBtn = document.getElementById('btn-final-unlock');
+
+            if (doneCount === 0) {
+                pill.innerText = "0/2 Done";
+                pill.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25";
+            } else if (doneCount === 1) {
+                pill.innerText = "1/2 Done - Bas 1 Aur!";
+                pill.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/25";
+            } else {
+                pill.innerText = "All Done! Unlocking...";
+                pill.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+
+                // Top lock banner update
+                document.getElementById('lock-banner-title').innerText = "Link Unlock Ho Gaya! 🔓";
+                document.getElementById('lock-banner-desc').innerText = "Dono ads poore ho gaye hain. Ab aap link khol sakte hain.";
+                const lockIcon = document.getElementById('lock-bg-icon');
+                lockIcon.classList.remove('fa-lock');
+                lockIcon.classList.add('fa-lock-open', 'text-emerald-400/20');
+
+                // Enable Final Unlock Button
+                finalBtn.disabled = false;
+                finalBtn.className = "w-full success-gradient hover:opacity-95 text-white font-bold py-3.5 rounded-xl text-sm flex items-center justify-center space-x-2 shadow-lg shadow-emerald-500/30 transition-transform active:scale-95 cursor-pointer";
+                finalBtn.innerHTML = '<i class="fa-solid fa-unlock"></i><span>Ab Link Kholein (Open Link)</span>';
+
+                // Automatically unlock & redirect after 1s
+                setTimeout(() => {
+                    redirectToDestination();
+                }, 1000);
+            }
         }
 
-        async function executeAdClick() {
-            const btn = document.getElementById('btn-watch-ad'); 
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading Ad...`;
-            document.getElementById('ad-loader-ring').classList.remove('hidden'); 
-            document.getElementById('ad-timer-text').classList.add('hidden');
-            
-            await playPrimaryGigaPubThenMonetag();
-            redirectToDestination();
+        function markTask1Done() {
+            task1Completed = true;
+            document.getElementById('task-card-1').classList.add('completed');
+            document.getElementById('task1-num-badge').innerHTML = '<i class="fa-solid fa-check"></i>';
+            document.getElementById('task1-num-badge').className = "w-7 h-7 rounded-full bg-emerald-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+            document.getElementById('task1-done-tag').classList.remove('hidden');
+
+            const btn1 = document.getElementById('btn-task-1');
+            btn1.disabled = true;
+            btn1.className = "w-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-semibold py-3 rounded-xl text-sm flex items-center justify-center space-x-2 cursor-default";
+            btn1.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Ad 1 Poora Ho Gaya</span>';
+
+            updateTaskProgressUI();
         }
+
+        function markTask2Done() {
+            task2Completed = true;
+            document.getElementById('task-card-2').classList.add('completed');
+            document.getElementById('task2-num-badge').innerHTML = '<i class="fa-solid fa-check"></i>';
+            document.getElementById('task2-num-badge').className = "w-7 h-7 rounded-full bg-emerald-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+            document.getElementById('task2-done-tag').classList.remove('hidden');
+
+            const btn2 = document.getElementById('btn-task-2');
+            btn2.disabled = true;
+            btn2.className = "w-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-semibold py-3 rounded-xl text-sm flex items-center justify-center space-x-2 cursor-default";
+            btn2.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Ad 2 Poora Ho Gaya</span>';
+
+            updateTaskProgressUI();
+        }
+
+        // STEP 1 HANDLER: Monetag Rewarded Interstitial -> Monetag Popup -> GigaPub
+        window.handleTask1WatchAd = async function() {
+            if (task1Completed) return;
+            const btn1 = document.getElementById('btn-task-1');
+            btn1.disabled = true;
+            btn1.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Ad 1 Load Ho Raha Hai...</span>';
+
+            const watched = await playStep1Ad();
+            if (watched) {
+                markTask1Done();
+            } else {
+                btn1.disabled = false;
+                btn1.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>Ad Fail Hua - Dobara Watch Ad 1 Dabayein</span>';
+                safeAlert("Ad load nahi ho paya. Dobara 'Watch Ad 1' par tap karein.");
+            }
+        };
+
+        // STEP 2 HANDLER: GigaPub / Monetag Rewarded Popup / Monetag Interstitial (No Direct Links!)
+        window.handleTask2WatchAd = async function() {
+            if (task2Completed) return;
+            const btn2 = document.getElementById('btn-task-2');
+            btn2.disabled = true;
+            btn2.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Ad 2 Load Ho Raha Hai...</span>';
+
+            const watched = await playStep2Ad();
+            if (watched) {
+                markTask2Done();
+            } else {
+                btn2.disabled = false;
+                btn2.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>Ad Fail Hua - Dobara Watch Ad 2 Dabayein</span>';
+                safeAlert("Ad load nahi ho paya. Dobara 'Watch Ad 2' par tap karein.");
+            }
+        };
 
         function openDestinationUrl(url) {
             if (!url) return;
@@ -788,7 +960,7 @@
                 if (tg && typeof tg.openLink === 'function') {
                     tg.openLink(url);
                 } else {
-                    window.location.href = url;
+                    window.open(url, '_blank');
                 }
             } catch (e) {
                 window.location.href = url;
@@ -796,6 +968,10 @@
         }
 
         async function redirectToDestination() {
+            if (!task1Completed || !task2Completed) {
+                return safeAlert("Pehle dono ads poore dekhein!");
+            }
+
             document.getElementById('ui-ad-viewer').classList.add('hidden');
             document.getElementById('ui-get-link').classList.remove('hidden');
 
@@ -803,23 +979,26 @@
             const titleEl = document.getElementById('redirect-title');
             const manualBtn = document.getElementById('btn-get-link');
 
-            if (window.invalidClickReason === "self") {
-                statusEl.innerText = "Self-click detected (no earning). Redirecting...";
-            } else if (window.invalidClickReason === "duplicate") {
-                statusEl.innerText = "Already viewed earlier. Redirecting...";
-            } else {
-                const clickerId = tg.initDataUnsafe?.user?.id || 0;
-                try { 
-                    await fetch(`${VERCEL_API_URL}/reward`, { 
-                        method: 'POST', 
-                        headers: { 'Content-Type': 'application/json' }, 
-                        body: JSON.stringify({ 
-                            short_id: window.currentShortId, 
-                            clicker_tg_id: clickerId 
-                        }) 
-                    }); 
-                } catch(e) {
-                    console.error("Reward API Failed:", e);
+            if (!rewardSent) {
+                rewardSent = true;
+                if (window.invalidClickReason === "self") {
+                    statusEl.innerText = "Self-click detect hua (earning nahi judegi). Link khul raha hai...";
+                } else if (window.invalidClickReason === "duplicate") {
+                    statusEl.innerText = "Aap ye link pehle dekh chuke hain. Link khul raha hai...";
+                } else {
+                    const clickerId = tg.initDataUnsafe?.user?.id || 0;
+                    try { 
+                        await fetch(`${VERCEL_API_URL}/reward`, { 
+                            method: 'POST', 
+                            headers: { 'Content-Type': 'application/json' }, 
+                            body: JSON.stringify({ 
+                                short_id: window.currentShortId, 
+                                clicker_tg_id: clickerId 
+                            }) 
+                        }); 
+                    } catch(e) {
+                        console.error("Reward API Failed:", e);
+                    }
                 }
             }
 
@@ -833,26 +1012,26 @@
                         openDestinationUrl(destUrl);
                     };
 
-                    titleEl.innerText = "Opening Link...";
-                    statusEl.innerText = "Taking you to your destination automatically.";
+                    titleEl.innerText = "Link Khul Raha Hai...";
+                    statusEl.innerText = "Aapko destination link par le jaya ja raha hai.";
                     openDestinationUrl(destUrl);
 
-                    // Fallback button if webview blocks immediate auto-open
+                    // Fallback button agar browser auto-open block kare
                     setTimeout(() => {
                         document.getElementById('redirect-spinner').classList.remove('fa-spin');
-                        titleEl.innerText = "Link Ready";
-                        statusEl.innerText = "If you were not redirected automatically, tap below:";
+                        titleEl.innerText = "Link Taiyar Hai!";
+                        statusEl.innerText = "Agar link apne aap nahi khula, toh neeche button par click karein:";
                         manualBtn.classList.remove('hidden');
                     }, 1500);
                 } else {
-                    titleEl.innerText = "Link Not Found";
-                    statusEl.innerText = "This short link does not exist or was removed.";
+                    titleEl.innerText = "Link Nahi Mila";
+                    statusEl.innerText = "Ye short link exist nahi karta ya delete ho chuka hai.";
                     document.getElementById('redirect-spinner').classList.remove('fa-spin');
                 }
             } catch (e) {
                 console.error("Error fetching original URL:", e);
                 titleEl.innerText = "Redirect Error";
-                statusEl.innerText = "Could not fetch destination URL.";
+                statusEl.innerText = "Destination URL fetch karne me dikkat aayi.";
                 document.getElementById('redirect-spinner').classList.remove('fa-spin');
             }
         }
