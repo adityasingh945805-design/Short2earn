@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     
-    <!-- GigaPub SDK -->
+    <!-- GigaPub SDK (Fallback Only) -->
     <script id="gigapub-sdk" src="https://ad.gigapub.tech/script?id=9251"></script>
-    <!-- Monetag SDK (Rewarded Interstitial, Popup & In-App) -->
+    <!-- Monetag SDK (Rewarded Interstitial, Rewarded Popup & In-App) -->
     <script src='//libtl.com/sdk.js' data-zone='12158143' data-sdk='show_12158143'></script>
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -264,7 +264,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- LINK UNLOCKER UI (2 INTERSTITIAL AD STEPS - NO DIRECT/SMART LINKS)    -->
+    <!-- LINK UNLOCKER UI (STEP 1: INTERSTITIAL | STEP 2: ALTERNATING POP/INT) -->
     <!-- ===================================================================== -->
     <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col justify-between p-4 py-5 z-50 max-w-md mx-auto">
         <div>
@@ -290,7 +290,7 @@
                 </span>
             </div>
 
-            <!-- STEP 1: INTERSTITIAL AD 1 -->
+            <!-- STEP 1: REWARDED INTERSTITIAL -->
             <div id="task-card-1" class="task-card p-4 mb-4">
                 <div class="flex items-start space-x-3 mb-3.5">
                     <div id="task1-num-badge" class="w-7 h-7 rounded-full bg-purple-500/20 text-purple-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-purple-500/30">
@@ -317,7 +317,7 @@
                 </button>
             </div>
 
-            <!-- STEP 2: INTERSTITIAL AD 2 -->
+            <!-- STEP 2: ALTERNATING REWARDED INTERSTITIAL <-> REWARDED POPUP -->
             <div id="task-card-2" class="task-card p-4 mb-4">
                 <div class="flex items-start space-x-3 mb-3.5">
                     <div id="task2-num-badge" class="w-7 h-7 rounded-full bg-sky-500/20 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-sky-500/30">
@@ -406,7 +406,7 @@
             try { document.execCommand('copy'); safeAlert("Link copy ho gaya!"); } catch (e) {} document.body.removeChild(el);
         }
 
-        // Ensure GigaPub SDK script is present and ready
+        // Ensure GigaPub SDK script is present and ready (only used if Monetag fails)
         function ensureGigaPubLoaded(timeoutMs = 2500) {
             return new Promise((resolve) => {
                 if (typeof window.showGiga === 'function') {
@@ -434,7 +434,7 @@
             });
         }
 
-        // Monetag Rewarded Interstitial
+        // Monetag Rewarded Interstitial: show_12158143()
         function playMonetagInterstitial() {
             return new Promise((resolve, reject) => {
                 if (typeof show_12158143 === 'function') {
@@ -447,7 +447,7 @@
             });
         }
 
-        // Monetag Rewarded Popup
+        // Monetag Rewarded Popup: show_12158143('pop')
         function playMonetagPopup() {
             return new Promise((resolve, reject) => {
                 if (typeof show_12158143 === 'function') {
@@ -460,7 +460,7 @@
             });
         }
 
-        // Monetag In-App Interstitial (Auto ads on Dashboard & Unlocker)
+        // Monetag In-App Interstitial
         function initMonetagInApp() {
             if (typeof show_12158143 === 'function') {
                 show_12158143({
@@ -476,7 +476,7 @@
             }
         }
 
-        // GigaPub Interstitial / Rewarded
+        // GigaPub Fallback
         async function playGigaPubAd() {
             await ensureGigaPubLoaded(2500);
             if (typeof window.showGiga !== 'function') return false;
@@ -506,7 +506,7 @@
             });
         }
 
-        // Step 1 Ad Chain: Monetag Rewarded Interstitial -> Monetag Popup -> GigaPub
+        // STEP 1 AD: Monetag Rewarded Interstitial (Fallback: Popup -> GigaPub)
         async function playStep1Ad() {
             try {
                 await playMonetagInterstitial();
@@ -521,20 +521,47 @@
             }
         }
 
-        // Step 2 Ad Chain: GigaPub (or Monetag Rewarded Popup -> Monetag Interstitial)
-        async function playStep2Ad() {
-            const gigaOk = await playGigaPubAd();
-            if (gigaOk) return true;
-
+        // STEP 2 AD: Baari-Baari Switch (1st visit -> Rewarded Interstitial, 2nd visit -> Rewarded Popup, 3rd -> Interstitial...)
+        function getNextStep2Format() {
             try {
-                await playMonetagPopup();
-                return true;
-            } catch (e1) {
+                const lastFormat = localStorage.getItem('s2e_step2_last_format');
+                const nextFormat = (lastFormat === 'interstitial') ? 'popup' : 'interstitial';
+                localStorage.setItem('s2e_step2_last_format', nextFormat);
+                return nextFormat;
+            } catch (e) {
+                window._step2Toggle = !window._step2Toggle;
+                return window._step2Toggle ? 'interstitial' : 'popup';
+            }
+        }
+
+        async function playStep2Ad() {
+            const chosenFormat = getNextStep2Format();
+
+            if (chosenFormat === 'interstitial') {
+                // Baari 1: Pehle Monetag Rewarded Interstitial dikhao
                 try {
                     await playMonetagInterstitial();
                     return true;
-                } catch (e2) {
-                    return false;
+                } catch (e1) {
+                    try {
+                        await playMonetagPopup();
+                        return true;
+                    } catch (e2) {
+                        return await playGigaPubAd();
+                    }
+                }
+            } else {
+                // Baari 2: Agli baar Monetag Rewarded Popup ('pop') dikhao
+                try {
+                    await playMonetagPopup();
+                    return true;
+                } catch (e1) {
+                    try {
+                        await playMonetagInterstitial();
+                        return true;
+                    } catch (e2) {
+                        return await playGigaPubAd();
+                    }
                 }
             }
         }
@@ -614,7 +641,7 @@
                     currentUserData = existUser;
                 }
 
-                // Initialize Monetag In-App Interstitial across the app
+                // Initialize Monetag In-App Interstitial
                 initMonetagInApp();
 
                 if (startParam && startParam.startsWith('link_')) {
@@ -846,7 +873,7 @@
         }
 
         // =========================================================================
-        // 2-STEP INTERSTITIAL UNLOCKER LOGIC (NO DIRECT / SMART LINKS)
+        // 2-STEP UNLOCKER LOGIC (STEP 1: INTERSTITIAL | STEP 2: ALTERNATING INT/POP)
         // =========================================================================
         function startAdFlow() {
             document.getElementById('ui-loading').classList.add('hidden'); 
@@ -920,7 +947,7 @@
             updateTaskProgressUI();
         }
 
-        // STEP 1 HANDLER: Monetag Rewarded Interstitial -> Monetag Popup -> GigaPub
+        // STEP 1 HANDLER: Monetag Rewarded Interstitial
         window.handleTask1WatchAd = async function() {
             if (task1Completed) return;
             const btn1 = document.getElementById('btn-task-1');
@@ -937,7 +964,7 @@
             }
         };
 
-        // STEP 2 HANDLER: GigaPub / Monetag Rewarded Popup / Monetag Interstitial (No Direct Links!)
+        // STEP 2 HANDLER: Baari-baari switch (1st time Interstitial, 2nd time Rewarded Popup 'pop')
         window.handleTask2WatchAd = async function() {
             if (task2Completed) return;
             const btn2 = document.getElementById('btn-task-2');
