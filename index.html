@@ -10,7 +10,7 @@
     
     <!-- GigaPub SDK (Fallback Only) -->
     <script id="gigapub-sdk" src="https://ad.gigapub.tech/script?id=9251"></script>
-    <!-- Monetag SDK (Rewarded Interstitial, Rewarded Popup & In-App) -->
+    <!-- Monetag SDK (Rewarded Interstitial & Rewarded Popup on Button Tap Only) -->
     <script src='//libtl.com/sdk.js' data-zone='12158143' data-sdk='show_12158143'></script>
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -264,7 +264,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- LINK UNLOCKER UI (STEP 1: INTERSTITIAL | STEP 2: ALTERNATING POP/INT) -->
+    <!-- LINK UNLOCKER UI (BUTTON TAP ONLY - NO AUTO IN-APP ADS)             -->
     <!-- ===================================================================== -->
     <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col justify-between p-4 py-5 z-50 max-w-md mx-auto">
         <div>
@@ -290,7 +290,7 @@
                 </span>
             </div>
 
-            <!-- STEP 1: REWARDED INTERSTITIAL -->
+            <!-- STEP 1: REWARDED INTERSTITIAL (ON TAP) -->
             <div id="task-card-1" class="task-card p-4 mb-4">
                 <div class="flex items-start space-x-3 mb-3.5">
                     <div id="task1-num-badge" class="w-7 h-7 rounded-full bg-purple-500/20 text-purple-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-purple-500/30">
@@ -317,7 +317,7 @@
                 </button>
             </div>
 
-            <!-- STEP 2: ALTERNATING REWARDED INTERSTITIAL <-> REWARDED POPUP -->
+            <!-- STEP 2: ALTERNATING REWARDED INTERSTITIAL <-> REWARDED POPUP (ON TAP) -->
             <div id="task-card-2" class="task-card p-4 mb-4">
                 <div class="flex items-start space-x-3 mb-3.5">
                     <div id="task2-num-badge" class="w-7 h-7 rounded-full bg-sky-500/20 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-sky-500/30">
@@ -406,7 +406,7 @@
             try { document.execCommand('copy'); safeAlert("Link copy ho gaya!"); } catch (e) {} document.body.removeChild(el);
         }
 
-        // Ensure GigaPub SDK script is present and ready (only used if Monetag fails)
+        // Ensure GigaPub SDK script is present and ready (only used if Monetag fails on tap)
         function ensureGigaPubLoaded(timeoutMs = 2500) {
             return new Promise((resolve) => {
                 if (typeof window.showGiga === 'function') {
@@ -434,7 +434,7 @@
             });
         }
 
-        // Monetag Rewarded Interstitial: show_12158143()
+        // Monetag Rewarded Interstitial (runs ONLY on button tap): show_12158143()
         function playMonetagInterstitial() {
             return new Promise((resolve, reject) => {
                 if (typeof show_12158143 === 'function') {
@@ -447,7 +447,7 @@
             });
         }
 
-        // Monetag Rewarded Popup: show_12158143('pop')
+        // Monetag Rewarded Popup (runs ONLY on button tap): show_12158143('pop')
         function playMonetagPopup() {
             return new Promise((resolve, reject) => {
                 if (typeof show_12158143 === 'function') {
@@ -460,23 +460,7 @@
             });
         }
 
-        // Monetag In-App Interstitial
-        function initMonetagInApp() {
-            if (typeof show_12158143 === 'function') {
-                show_12158143({
-                    type: 'inApp',
-                    inAppSettings: {
-                        frequency: 2,
-                        capping: 0.1,
-                        interval: 30,
-                        timeout: 5,
-                        everyPage: false
-                    }
-                });
-            }
-        }
-
-        // GigaPub Fallback
+        // GigaPub Fallback (runs ONLY on button tap if Monetag fails)
         async function playGigaPubAd() {
             await ensureGigaPubLoaded(2500);
             if (typeof window.showGiga !== 'function') return false;
@@ -538,7 +522,6 @@
             const chosenFormat = getNextStep2Format();
 
             if (chosenFormat === 'interstitial') {
-                // Baari 1: Pehle Monetag Rewarded Interstitial dikhao
                 try {
                     await playMonetagInterstitial();
                     return true;
@@ -551,7 +534,6 @@
                     }
                 }
             } else {
-                // Baari 2: Agli baar Monetag Rewarded Popup ('pop') dikhao
                 try {
                     await playMonetagPopup();
                     return true;
@@ -641,8 +623,7 @@
                     currentUserData = existUser;
                 }
 
-                // Initialize Monetag In-App Interstitial
-                initMonetagInApp();
+                // Auto In-App ads disabled — ads sirf button tap karne par chalenge
 
                 if (startParam && startParam.startsWith('link_')) {
                     window.currentShortId = startParam.replace('link_', '');
@@ -873,7 +854,7 @@
         }
 
         // =========================================================================
-        // 2-STEP UNLOCKER LOGIC (STEP 1: INTERSTITIAL | STEP 2: ALTERNATING INT/POP)
+        // 2-STEP UNLOCKER LOGIC (BUTTON TAP ONLY)
         // =========================================================================
         function startAdFlow() {
             document.getElementById('ui-loading').classList.add('hidden'); 
@@ -898,19 +879,16 @@
                 pill.innerText = "All Done! Unlocking...";
                 pill.className = "text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
 
-                // Top lock banner update
                 document.getElementById('lock-banner-title').innerText = "Link Unlock Ho Gaya! 🔓";
                 document.getElementById('lock-banner-desc').innerText = "Dono ads poore ho gaye hain. Ab aap link khol sakte hain.";
                 const lockIcon = document.getElementById('lock-bg-icon');
                 lockIcon.classList.remove('fa-lock');
                 lockIcon.classList.add('fa-lock-open', 'text-emerald-400/20');
 
-                // Enable Final Unlock Button
                 finalBtn.disabled = false;
                 finalBtn.className = "w-full success-gradient hover:opacity-95 text-white font-bold py-3.5 rounded-xl text-sm flex items-center justify-center space-x-2 shadow-lg shadow-emerald-500/30 transition-transform active:scale-95 cursor-pointer";
                 finalBtn.innerHTML = '<i class="fa-solid fa-unlock"></i><span>Ab Link Kholein (Open Link)</span>';
 
-                // Automatically unlock & redirect after 1s
                 setTimeout(() => {
                     redirectToDestination();
                 }, 1000);
@@ -947,7 +925,7 @@
             updateTaskProgressUI();
         }
 
-        // STEP 1 HANDLER: Monetag Rewarded Interstitial
+        // STEP 1 HANDLER: Monetag Rewarded Interstitial (ON TAP)
         window.handleTask1WatchAd = async function() {
             if (task1Completed) return;
             const btn1 = document.getElementById('btn-task-1');
@@ -964,7 +942,7 @@
             }
         };
 
-        // STEP 2 HANDLER: Baari-baari switch (1st time Interstitial, 2nd time Rewarded Popup 'pop')
+        // STEP 2 HANDLER: Baari-baari switch (1st time Interstitial, 2nd time Rewarded Popup 'pop') (ON TAP)
         window.handleTask2WatchAd = async function() {
             if (task2Completed) return;
             const btn2 = document.getElementById('btn-task-2');
@@ -1043,7 +1021,6 @@
                     statusEl.innerText = "Aapko destination link par le jaya ja raha hai.";
                     openDestinationUrl(destUrl);
 
-                    // Fallback button agar browser auto-open block kare
                     setTimeout(() => {
                         document.getElementById('redirect-spinner').classList.remove('fa-spin');
                         titleEl.innerText = "Link Taiyar Hai!";
